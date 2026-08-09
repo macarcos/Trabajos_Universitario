@@ -1,0 +1,21 @@
+.confirm-dialog {
+  width: 100%;
+  max-width: 400px;
+  box-shadow: var(--shadow);
+}
+
+.confirm-dialog h3 {
+  font-size: 1.2rem;
+  margin-bottom: 10px;
+}
+
+.confirm-dialog p {
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Bomba Bluetooth</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1>🌱 Control Bomba</h1>
+            <p>Bluetooth v2.3</p>
+        </div>
+
+        <!-- Estado de conexión Bluetooth -->
+        <div class="connection-status" id="connectionStatus">
+            <h3>Estado Bluetooth</h3>
+            <div class="status-indicator">🔴</div>
+            <p id="connectionText">Desconectado</p>
+            <button class="control-btn info" id="connectBtn" onclick="connectBluetooth()">Conectar Arduino</button>
+        </div>
+
+        <!-- Estado de la bomba -->
+        <div class="pump-status inactive" id="pumpStatus">
+            <div class="status-text">
+                <span class="indicator red"></span>
+                <span id="pumpStatusText">Bomba Apagada</span>
+            </div>
+            <div class="status-details" id="pumpDetails">
+                Estado: OFF<br>
+                Última acción: Ninguna<br>
+                Tiempo funcionando: 0s
+            </div>
+        </div>
+
+        <!-- Controles principales -->
+        <div class="main-controls">
+            <button class="control-btn" id="onBtn" onclick="sendCommand('ON')" disabled>
+                ✅ Encender Bomba
+            </button>
+            <button class="control-btn danger" id="offBtn" onclick="sendCommand('OFF')" disabled>
+                🛑 Apagar Bomba
+            </button>
+        </div>
+
+        <!-- Controles secundarios -->
+        <div class="secondary-controls">
+            <button class="secondary-btn" id="statusBtn" onclick="sendCommand('STATUS')" disabled>
+                📊 Estado
+            </button>
+            <button class="secondary-btn" id="helpBtn" onclick="sendCommand('HELP')" disabled>
+                ❓ Ayuda
+            </button>
+        </div>
+
+        <!-- Log de comunicación -->
+        <div class="communication-log">
+            <h3>📡 Comunicación</h3>
+            <div class="log-content" id="logContent">
+                Esperando conexión Bluetooth...<br>
+            </div>
+        </div>
+
+        <!-- Información del dispositivo -->
+        <div class="communication-log">
+            <h3>📱 Info del Dispositivo</h3>
+            <div class="status-details">
+                <span id="deviceInfo">
+                    Dispositivo: No conectado<br>
+                    Arduino: Bomba v2.3<br>
+                    Protocolo: Bluetooth Serial
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <script src="android.js"></script>
+</body>
+</html>

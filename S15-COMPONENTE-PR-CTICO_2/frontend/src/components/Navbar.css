@@ -1,0 +1,89 @@
+.navbar {
+  background: rgba(13, 14, 20, 0.8);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.navbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 70px;
+  gap: 24px;
+}
+
+.navbar-brand {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-mark {
+  color: var(--primary);
+  font-size: 1.1rem;
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Enlaces de navegacion como pildoras separadas */
+.navbar-links a {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding: 8px 14px;
+  border-radius: 8px;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.navbar-links a:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* Separador vertical antes del usuario */
+.navbar-user {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  padding-left: 18px;
+  margin-left: 6px;
+  border-left: 1px solid var(--border);
+}
+
+.navbar-user strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* El boton de cerrar sesion se separa del resto */
+.navbar-links .btn {
+  margin-left: 6px;
+  padding: 8px 16px;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 700px) {
+  .navbar-inner {
+    gap: 12px;
+  }
+  .navbar-user {
+    display: none;
+  }
+  .navbar-links {
+    gap: 4px;
+  }
+  .navbar-links a {
+    padding: 8px 10px;
+    font-size: 0.85rem;
+  }
+}

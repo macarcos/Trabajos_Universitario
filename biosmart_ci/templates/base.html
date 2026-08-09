@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}BioSmart Coach{% endblock %}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --negro: #0A0A0A; --gris: #1A1A1A; --gris-claro: #242424;
+            --amarillo: #FFD600; --amarillo-suave: rgba(255,214,0,0.1);
+            --texto: #FFFFFF; --texto-gris: #9A9A9A;
+            --verde: #22c55e; --rojo: #ef4444;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            background-color: var(--negro); color: var(--texto); min-height: 100vh;
+            background-image:
+                radial-gradient(circle at 15% 20%, rgba(255,214,0,0.06) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(255,214,0,0.04) 0%, transparent 40%);
+        }
+        header {
+            background: linear-gradient(180deg, var(--gris) 0%, var(--negro) 100%);
+            padding: 24px 0; border-bottom: 2px solid var(--amarillo);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .nav {
+            max-width: 1100px; margin: 0 auto; padding: 0 24px;
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 12px;
+        }
+        .logo {
+            display: flex; align-items: center; gap: 12px;
+            font-size: 1.5rem; font-weight: 800; color: var(--amarillo);
+            text-decoration: none;
+        }
+        .logo .icon { font-size: 1.8rem; filter: drop-shadow(0 0 8px rgba(255,214,0,0.5)); }
+        .btn {
+            background: var(--amarillo); color: var(--negro); border: none;
+            padding: 11px 22px; border-radius: 12px; font-weight: 700;
+            font-size: 0.95rem; cursor: pointer; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 8px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,214,0,0.3); }
+        .btn-sec {
+            background: transparent; color: var(--texto-gris);
+            border: 1px solid var(--gris-claro);
+        }
+        .btn-sec:hover { border-color: var(--amarillo); color: var(--amarillo); box-shadow: none; }
+        .btn-peligro { background: transparent; color: var(--rojo); border: 1px solid var(--rojo); padding: 8px 14px; }
+        .btn-peligro:hover { background: var(--rojo); color: white; box-shadow: none; }
+        .contenido { max-width: 1100px; margin: 40px auto; padding: 0 24px; }
+        .mensajes { max-width: 1100px; margin: 20px auto 0; padding: 0 24px; }
+        .alerta {
+            background: rgba(34,197,94,0.12); border: 1px solid var(--verde);
+            color: var(--verde); padding: 14px 18px; border-radius: 12px;
+            margin-bottom: 12px; font-weight: 600;
+        }
+        footer {
+            background: var(--gris); border-top: 1px solid var(--gris-claro);
+            padding: 26px 24px; text-align: center; color: var(--texto-gris);
+            font-size: 0.85rem; margin-top: 60px;
+        }
+        footer .tech { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
+        footer .tech span { background: var(--gris-claro); padding: 6px 14px; border-radius: 20px; color: var(--texto); font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="nav">
+            <a href="{% url 'core:home' %}" class="logo">
+                <span class="icon">🏋️</span> BioSmart Coach
+            </a>
+            <a href="{% url 'core:crear' %}" class="btn">+ Nuevo ejercicio</a>
+        </div>
+    </header>
+
+    {% if messages %}
+    <div class="mensajes">
+        {% for m in messages %}
+        <div class="alerta">{{ m }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="contenido">
+        {% block contenido %}{% endblock %}
+    </main>
+
+    <footer>
+        <div class="tech">
+            <span>Django 5.0</span><span>PostgreSQL</span>
+            <span>Docker</span><span>GitHub Actions</span>
+        </div>
+        <p>BioSmart Coach &mdash; Pipeline CI/CD &middot; UNEMI 2026</p>
+    </footer>
+</body>
+</html>

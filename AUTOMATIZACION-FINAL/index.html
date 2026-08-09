@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <!-- Configura la vista para dispositivos móviles (responsive design) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Riego Automatizado v2.0</title>
+    
+    <!-- Importa la librería Chart.js para las gráficas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    
+    <!-- Enlaces a las hojas de estilo CSS -->
+    <link rel="stylesheet" href="css/style-global.css"> <!-- Estilos principales -->
+    <link rel="stylesheet" href="css/style-monitoring.css"> <!-- Estilos para la página de monitoreo -->
+    <link rel="stylesheet" href="css/style-charts.css"> <!-- Estilos para la página de gráficas -->
+    <link rel="stylesheet" href="css/style-arduino.css"> <!-- Estilos para la página de conexión -->
+</head>
+<body>
+    <!-- Header Global: La barra superior fija con el título y estado -->
+    <div class="header-global">
+        <div class="header-content">
+            <!-- Sección del logo y título -->
+            <div class="logo-section">
+                <div class="logo-icon">🌱</div>
+                <div class="logo-text">
+                    <h1>Sistema de Riego Automatizado</h1>
+                    <p>Multi-Arduino v2.0</p>
+                </div>
+            </div>
+            <!-- Indicadores de estado de conexión (Sensores y Bomba) -->
+            <div class="connection-indicators">
+                <div class="indicator" id="sensor-indicator">
+                    <span class="indicator-dot">⚪</span>
+                    <span>Sensores</span>
+                </div>
+                <div class="indicator" id="pump-indicator">
+                    <span class="indicator-dot">⚪</span>
+                    <span>Bomba</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navegación: La barra principal para cambiar de página (SPA) -->
+    <nav class="main-nav">
+        <!-- Llama a showPage() de navigation.js para mostrar/ocultar divs -->
+        <a href="#" class="nav-item active" onclick="showPage('monitoring'); return false;">
+            <span class="nav-icon">📊</span>
+            <span>Monitoreo y Control</span>
+        </a>
+        <a href="#" class="nav-item" onclick="showPage('charts'); return false;">
+            <span class="nav-icon">📈</span>
+            <span>Gráficas y Datos</span>
+        </a>
+        <a href="#" class="nav-item" onclick="showPage('arduino'); return false;">
+            <span class="nav-icon">🔌</span>
+            <span>Conexión Arduino</span>
+        </a>
+    </nav>
+
+    <!-- ========================================= -->
+    <!-- PÁGINA 1: MONITOREO Y CONTROL (Div principal de la página 1) -->
+    <!-- ========================================= -->
+    <div id="page-monitoring" class="page-content active">
+        <div class="container">
+            
+            <!-- Estado Actual de Sensores (Las 5 tarjetas principales) -->
+            <div class="section">
+                <h3>📊 Estado de Sensores en Tiempo Real</h3>
+                <div class="status-grid">
+                    <!-- Tarjeta para el Sensor de Gas (MQ-135) -->
+                    <div class="status-card normal" id="gasCard">
+                        <div class="status-header">
+                            <span class="status-title">🔥 Sensor de Gas</span>
+                            <span class="status-icon">✅</span>
+                        </div>
+                        <div class="status-value" id="gasValue">0</div>
+                        <div class="status-description" id="gasStatus">🟢 Normal - Sin detección</div>
+                    </div>
+
+                    <!-- Tarjeta para el Nivel de Tanque (HC-SR04) -->
+                    <div class="status-card normal" id="ultrasonicCard">
+                        <div class="status-header">
+                            <span class="status-title">📏 Nivel de Tanque</span>
+                            <span class="status-icon">📊</span>
+                        </div>
+                        <div class="status-value" id="ultrasonicValue">0 cm</div>
+                        <div class="status-description" id="ultrasonicStatus">❌ Sin datos del sensor</div>
+                    </div>
+
+                    <!-- Tarjeta para la Humedad del Suelo (YL-69) -->
+                    <div class="status-card normal" id="soilCard">
+                        <div class="status-header">
+                            <span class="status-title">🌱 Humedad del Suelo</span>
+                            <span class="status-icon">💧</span>
+                        </div>
+                        <div class="status-value" id="soilValue">0%</div>
+                        <div class="status-description" id="soilStatus">Sin datos del sensor</div>
+                    </div>
+
+                    <!-- Tarjeta para la Temperatura (DHT11) -->
+                    <div class="status-card normal" id="tempCard">
+                        <div class="status-header">
+                            <span class="status-title">🌡️ Temperatura</span>
+                            <span class="status-icon">🌡️</span>
+                        </div>
+                        <div class="status-value" id="tempValue">0°C</div>
+                        <div class="status-description" id="tempStatus">Sin datos</div>
+                    </div>
+
+                    <!-- Tarjeta para la Humedad del Aire (DHT11) -->
+                    <div class="status-card normal" id="humidCard">
+                        <div class="status-header">
+                            <span class="status-title">💨 Humedad del Aire</span>
+                            <span class="status-icon">🌫️</span>
+                        </div>
+                        <div class="status-value" id="humidValue">0%</div>
+                        <div class="status-description" id="humidStatus">Sin datos</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Configuración de Parámetros (Umbrales de Gas y Ultrasonido) -->
+            <div class="section">
+                <h3>⚙️ Configuración de Parámetros del Sistema</h3>
+                <div class="config-grid">
+                    <!-- Tarjeta de configuración para el Gas -->
+                    <div class="config-card">
+                        <div class="config-title">🔥 Parámetros de Gas</div>
+                        <div class="param-input-group">
+                            <label>Nivel Bueno (máximo):</label>
+                            <input type="number" id="gasGoodMax" value="30" min="0" max="1000">
+                        </div>
+                        <div class="param-input-group">
+                            <label>Nivel Regular (máximo):</label>
+                            <input type="number" id="gasRegularMax" value="100" min="0" max="1000">
+                        </div>
+                        <div class="param-input-group">
+                            <label>Nivel Malo (máximo):</label>
+                            <input type="number" id="gasBadMax" value="150" min="0" max="1000">
+                        </div>
+                        <button class="btn" onclick="updateGasParameters()">Actualizar Gas</button>
+                        
+                        <!-- Muestra los parámetros de gas actuales -->
+                        <div class="param-display" id="gasParametersDisplay">
+                            <strong>Parámetros de Gas:</strong><br>
+                            🟢 Bueno: 0 - 30<br>
+                            🟡 Regular: 31 - 100<br>
+                            🟠 Malo: 101 - 150<br>
+                            🔴 Peligroso: 151+
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta de configuración para el Ultrasonido -->
+                    <div class="config-card">
+                        <div class="config-title">📏 Parámetros de Ultrasonido</div>
+                        <div class="param-input-group">
+                            <label>Nivel Mínimo (máximo cm):</label>
+                            <input type="number" id="ultraMinMax" value="5" min="0" max="100">
+                        </div>
+                        <div class="param-input-group">
+                            <label>Nivel Regular (máximo cm):</label>
+                            <input type="number" id="ultraRegularMax" value="15" min="0" max="100">
+                        </div>
+                        <div class="param-input-group">
+                            <label>Nivel Máximo (máximo cm):</label>
+                            <input type="number" id="ultraMaxMax" value="25" min="0" max="100">
+                        </div>
+                        <button class="btn" onclick="updateUltrasonicParameters()">Actualizar Ultrasonido</button>
+                        
+                        <!-- Muestra los parámetros de ultrasonido actuales -->
+                        <div class="param-display" id="ultraParametersDisplay">
+                            <strong>Parámetros de Ultrasonido:</strong><br>
+                            🔴 Desborde (Vacío): 0 - 5 cm<br>
+                            🟡 Regular: 6 - 15 cm<br>
+                            🟢 Máximo (Lleno): 16 - 25 cm<br>
+                            ⚠️ VACIO: 26+ cm
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Configuración de Plantas de Ecuador -->
+            <div class="section">
+                <h3>🇪🇨 Configuración de Plantas del Ecuador</h3>
+                <div class="controls-grid">
+                    <!-- Columna 1: Selección de Planta y Región -->
+                    <div class="control-group">
+                        <h4>Seleccionar Planta por Región</h4>
+                        <div class="input-group">
+                            <label>Planta:</label>
+                            <!-- Lista desplegable (select) con el glosario de plantas (de plants.js) -->
+                            <select id="plantSelect">
+                                <option value="">Seleccionar planta...</option>
+                                <optgroup label="🍇 Frutas Tropicales">
+                                    <option value="mango">🥭 Mango</option>
+                                    <option value="banano">🍌 Banano</option>
+                                    <option value="cacao">🍫 Cacao</option>
+                                    <option value="platano">🍌 Plátano</option>
+                                    <option value="maracuya">🥤 Maracuyá</option>
+                                    <!-- AÑADIDO: Pitahaya -->
+                                    <option value="pitahaya">🐉 Pitahaya</option>
+                                </optgroup>
+                                <optgroup label="🍊 Cítricos">
+                                    <option value="naranja">🍊 Naranja</option>
+                                    <option value="limon">🍋 Limón</option>
+                                </optgroup>
+                                <optgroup label="🏔️ Frutas de la Sierra">
+                                    <option value="fresa">🍓 Fresa</option>
+                                    <option value="mora">🫐 Mora</option>
+                                </optgroup>
+                                <optgroup label="🥗 Hortalizas">
+                                    <option value="tomate">🍅 Tomate</option>
+                                    <option value="lechuga">🥬 Lechuga</option>
+                                    <!-- AÑADIDO: Brócoli -->
+                                    <option value="brocoli">🥦 Brócoli</option>
+                                </optgroup>
+                                <optgroup label="🥔 Tubérculos">
+                                    <option value="papa">🥔 Papa</option>
+                                </optgroup>
+                                <!-- AÑADIDO: Grupo Granos Andinos -->
+                                <optgroup label="🌾 Granos Andinos">
+                                    <option value="quinua">🌾 Quinua</option>
+                                </optgroup>
+                                <optgroup label="🌿 Aromáticas">
+                                    <option value="albahaca">🌿 Albahaca</option>
+                                    <option value="oregano">🌿 Orégano</option>
+                                </optgroup>
+                                <optgroup label="💊 Medicinales">
+                                    <option value="hierba_buena">🌱 Hierba Buena</option>
+                                    <!-- AÑADIDO: Cannabis Medicinal -->
+                                    <option value="cannabis_medicinal">🌿 Cannabis (Med.)</option>
+                                </optgroup>
+                                <optgroup label="🌹 Ornamentales">
+                                    <option value="rosa">🌹 Rosa</option>
+                                </optgroup>
+                                <optgroup label="🌵 Cactáceas">
+                                    <option value="cactus">🌵 Cactus</option>
+                                </optgroup>
+                                <option value="custom">➕ Agregar Nueva...</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Región del Ecuador:</label>
+                            <!-- Lista desplegable para la región -->
+                            <select id="regionSelect">
+                                <option value="costa">🏖️ Costa (0-1000m)</option>
+                                <option value="sierra">⛰️ Sierra (1000-3500m)</option>
+                                <option value="oriente">🌿 Oriente Amazónico</option>
+                            </select>
+                        </div>
+                        <!-- Campo oculto que aparece si se selecciona "Agregar Nueva..." -->
+                        <div id="customPlantInput" style="display: none;">
+                            <div class="input-group">
+                                <label>Nombre de la planta:</label>
+                                <input type="text" id="customPlantName" placeholder="Ej: Albahaca morada">
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <!-- Botón que llama a selectPlantEcuador() de plants.js -->
+                            <button class="btn" onclick="selectPlantEcuador()">🌱 Aplicar Planta</button>
+                            <!-- Botón que llama a showPlantGlossary() de plants.js -->
+                            <button class="btn btn-info" onclick="showPlantGlossary()">📖 Ver Glosario Completo</button>
+                        </div>
+                    </div>
+
+                    <!-- Columna 2: Inputs para parámetros personalizados -->
+                    <div class="control-group">
+                        <h4>Parámetros Personalizados (Opcional)</h4>
+                        <div class="input-group">
+                            <label>Humedad del Suelo Óptima (%):</label>
+                            <input type="number" id="soilOptimal" min="0" max="100" value="50">
+                        </div>
+                        <div class="input-group">
+                            <label>Humedad Mínima (%):</label>
+                            <input type="number" id="soilMin" min="0" max="100" value="25">
+                        </div>
+                        <div class="input-group">
+                            <label>Humedad Máxima (%):</label>
+                            <input type="number" id="soilMax" min="0" max="100" value="75">
+                        </div>
+                        <div class="input-group">
+                            <label>Temperatura Óptima (°C):</label>
+                            <input type="number" id="tempOptimal" min="0" max="50" value="25">
+                        </div>
+                        <div class="input-group">
+                            <label>Humedad del Aire Óptima (%):</label>
+                            <input type="number" id="humidOptimal" min="0" max="100" value="60">
+                        </div>
+                        <!-- Botón que llama a updateParameters() de monitoring.js -->
+                        <button class="btn" onclick="updateParameters()">⚙️ Actualizar Parámetros</button>
+                    </div>
+                </div>
+                
+                <!-- Tarjeta que muestra la información de la planta seleccionada -->
+                <div id="plantInfoDisplay" class="mt-2">
+                    <div class="plant-info-card">
+                        <h4>ℹ️ Información de la Planta</h4>
+                        <p>Selecciona una planta y región para ver información detallada sobre sus requerimientos específicos para Ecuador.</p>
+                    </div>
+                </div>
+
+                <!-- Display que muestra los parámetros actuales en uso -->
+                <div id="currentParameters">
+                    <strong>Parámetros Actuales:</strong><br>
+                    Humedad Suelo: 25% - 75%<br>
+                    Temperatura Óptima: 25°C<br>
+                    Humedad Aire Óptima: 60%
+                </div>
+            </div>
+
+            <!-- Sección de Control de Bomba -->
+            <div class="section">
+                <div class="pump-control">
+                    <h3>💧 Control de Bomba de Riego</h3>
+                    <div class="pump-status" id="pumpStatusDisplay">
+                        Estado: <span id="pumpState">Desactivada</span>
+                    </div>
+                    <!-- Botón principal de la bomba, llama a togglePump() de monitoring.js -->
+                    <button class="btn pump-btn" id="pumpBtn" onclick="togglePump()">
+                        🔴 Activar Bomba
+                    </button>
+                    <!-- Botones de control de modo y emergencia -->
+                    <div class="mt-2">
+                        <button class="btn btn-info" onclick="autoMode()">🤖 Modo Automático</button>
+                        <button class="btn btn-warning" onclick="manualMode()">👤 Modo Manual</button>
+                        <button class="btn btn-danger" id="emergencyBtn" onclick="emergencyStop()">🚨 Parada de Emergencia</button>
+                    </div>
+                    <!-- Muestra el modo actual (Manual, Automático, Emergencia) -->
+                    <div id="autoModeStatus" class="mt-2">
+                        Modo: Manual
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- PÁGINA 2: GRÁFICAS Y DATOS (Div principal de la página 2) -->
+    <!-- ========================================= -->
+    <div id="page-charts" class="page-content">
+        <div class="container">
+            
+            <!-- Sección de Gráficas (Canvas) -->
+            <div class="section">
+                <h3>📊 Gráficas en Tiempo Real</h3>
+                <div class="charts-grid">
+                    <!-- Canvas (lienzo) donde Chart.js dibujará la gráfica de sensores -->
+                    <div class="chart-container">
+                        <div class="chart-title">Sensores en Tiempo Real</div>
+                        <canvas id="sensorsChart"></canvas>
+                    </div>
+                    <!-- Canvas para la gráfica de dona de alertas -->
+                    <div class="chart-container">
+                        <div class="chart-title">Estados de Alerta</div>
+                        <canvas id="alertsChart"></canvas>
+                    </div>
+                    <!-- Canvas para la gráfica de línea de Gas -->
+                    <div class="chart-container">
+                        <div class="chart-title">Historial de Gas (Configurable)</div>
+                        <canvas id="gasChart"></canvas>
+                    </div>
+                    <!-- Canvas para la gráfica de barra de Ultrasonido -->
+                    <div class="chart-container">
+                        <div class="chart-title">Nivel Ultrasonido (Configurable)</div>
+                        <canvas id="ultraChart"></canvas>
+                    </div>
+                    <!-- Canvas para la gráfica de barra de Riego -->
+                    <div class="chart-container">
+                        <div class="chart-title">Historial de Riego</div>
+                        <canvas id="irrigationChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de Estadísticas (Contadores) -->
+            <div class="section">
+                <h3>📈 Estadísticas del Sistema</h3>
+                <div class="stats-grid">
+                    <!-- Contadores numéricos actualizados por monitoring.js -->
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalReadings">0</div>
+                        <div class="stat-label">Lecturas Totales</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="alertCount">0</div>
+                        <div class="stat-label">Alertas Generadas</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="irrigationCount">0</div>
+                        <div class="stat-label">Riegos Realizados</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="uptime">0h</div>
+                        <div class="stat-label">Tiempo Activo</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="gasGoodCount">0</div>
+                        <div class="stat-label">Lecturas Buenas</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="gasRegularCount">0</div>
+                        <div class="stat-label">Lecturas Regulares</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="gasBadCount">0</div>
+                        <div class="stat-label">Lecturas Malas</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="gasDangerCount">0</div>
+                        <div class="stat-label">Lecturas Peligrosas</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones de Control de Datos (Importar/Exportar) -->
+            <div class="section">
+                <h3>⚙️ Gestión de Datos</h3>
+                
+                <div class="data-controls">
+                    <!-- Botón para resetear datos de sensores (de charts.js) -->
+                    <button class="btn" id="resetBtn" onclick="resetSensors()">
+                        🔄 Resetear Sensores
+                    </button>
+                    <!-- Botón para borrar todo el historial (de charts.js) -->
+                    <button class="btn btn-warning" id="clearBtn" onclick="clearData()">
+                        🗑️ Limpiar Datos
+                    </button>
+                    <!-- Botón para exportar datos (de charts.js) -->
+                    <button class="btn btn-info" id="exportBtn" onclick="exportData()">
+                        📊 Exportar Datos
+                    </button>
+                </div>
+                
+                <div class="export-section">
+                    <h4>📂 Importar / Exportar Datos</h4>
+                    <p style="margin-bottom: 15px; color: var(--text-secondary);">
+                        Exporta los datos del sistema en formato JSON para guardar un respaldo, 
+                        o importa datos previamente guardados para restaurar el sistema.
+                    </p>
+                    <!-- Botón "falso" que activa el input "real" (oculto) -->
+                    <label for="importFile" class="btn btn-success" style="cursor: pointer;">
+                        📂 Importar Datos JSON
+                    </label>
+                    <!-- Input real para seleccionar el archivo (oculto por CSS) -->
+                    <input type="file" id="importFile" accept=".json" style="display: none;">
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- PÁGINA 3: CONEXIÓN ARDUINO (Div principal de la página 3) -->
+    <!-- ========================================= -->
+    <div id="page-arduino" class="page-content">
+        <div class="container">
+            
+            <!-- Sección de Conexión Arduino (Tarjetas de conexión) -->
+            <div class="section">
+                <h3>🔌 Conexiones Arduino</h3>
+                <div class="connection-grid">
+                    <!-- Tarjeta para conectar el Arduino de Sensores -->
+                    <div class="arduino-card" id="sensorsArduino">
+                        <div class="arduino-title">
+                            🌡️ Arduino Sensores
+                            <span class="connection-status" id="sensorsStatus">⚪</span>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Baud Rate:</label>
+                            <select id="sensorsBaud">
+                                <option value="9600" selected>9600</option>
+                                <option value="115200">115200</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Botón para conectar (llama a arduino.js) -->
+                        <button class="btn" id="connectSensors" onclick="connectSensorsArduino()">
+                            Conectar Sensores
+                        </button>
+                        <!-- Botón para desconectar (llama a arduino.js) -->
+                        <button class="btn btn-danger" id="disconnectSensors" onclick="disconnectSensorsArduino()" disabled>
+                            Desconectar
+                        </button>
+                        
+                        <!-- Log de estado de conexión -->
+                        <div class="connection-log" id="sensorsLog">Esperando conexión...</div>
+                        <!-- Display de datos crudos (actualizado por monitoring.js) -->
+                        <div class="data-display" id="sensorsData">Sin datos de sensores</div>
+                        
+                        <div class="baudrate-info">
+                            💡 <strong>Nota:</strong> Asegúrate de que el baudrate coincida con el configurado en tu código Arduino.
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta para conectar el Arduino de Bomba -->
+                    <div class="arduino-card" id="pumpArduino">
+                        <div class="arduino-title">
+                            💧 Arduino Bomba
+                            <span class="connection-status" id="pumpStatus">⚪</span>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Baud Rate:</label>
+                            <select id="pumpBaud">
+                                <option value="9600" selected>9600</option>
+                                <option value="115200">115200</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Botón para conectar (llama a arduino.js) -->
+                        <button class="btn" id="connectPump" onclick="connectPumpArduino()">
+                            Conectar Bomba
+                        </button>
+                        <!-- Botón para desconectar (llama a arduino.js) -->
+                        <button class="btn btn-danger" id="disconnectPump" onclick="disconnectPumpArduino()" disabled>
+                            Desconectar
+                        </button>
+                        
+                        <!-- Log de comandos (ON/OFF) -->
+                        <div class="connection-log" id="pumpLog">Esperando conexión...</div>
+                        <!-- Display de estado de la bomba (actualizado por monitoring.js) -->
+                        <div class="data-display" id="pumpData">Sin datos de bomba</div>
+                        
+                        <div class="baudrate-info">
+                            💡 <strong>Nota:</strong> La bomba se apagará automáticamente por seguridad al conectar.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controles Rápidos (Conectar/Desconectar Todo) -->
+            <div class="section">
+                <h3>⚡ Controles Rápidos</h3>
+                <div class="quick-controls">
+                    <button class="btn btn-success" onclick="connectAllArduinos()">
+                        🔗 Conectar Ambos Arduinos
+                    </button>
+                    <button class="btn btn-warning" onclick="disconnectAllArduinos()">
+                        ❌ Desconectar Todo
+                    </button>
+                    <button class="btn btn-info" onclick="testConnections()">
+                        🧪 Probar Conexiones
+                    </button>
+                </div>
+            </div>
+
+            <!-- Indicadores de Estado (Resumen de conexión) -->
+            <div class="section">
+                <h3>📊 Estado de Conexiones</h3>
+                <div style="text-align: center; margin-top: 20px;">
+                    <div class="status-indicator disconnected" id="sensorStatusIndicator">
+                        <span class="status-dot"></span>
+                        <span>Arduino Sensores: Desconectado</span>
+                    </div>
+                    <div class="status-indicator disconnected" id="pumpStatusIndicator">
+                        <span class="status-dot"></span>
+                        <span>Arduino Bomba: Desconectado</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información de Ayuda y Troubleshooting -->
+            <div class="test-section">
+                <h4>🔍 Guía de Conexión</h4>
+                <div style="text-align: left; max-width: 800px; margin: 0 auto;">
+                    <p style="margin-bottom: 15px;">
+                        <strong>1. Arduino de Sensores:</strong> Este Arduino lee los datos de los sensores (gas, ultrasonido, humedad del suelo, temperatura y humedad del aire) y los envía en formato JSON.
+                    </p>
+                    <p style="margin-bottom: 15px;">
+                        <strong>2. Arduino de Bomba:</strong> Este Arduino controla la bomba de riego. Puede operarse en modo manual o automático según la humedad del suelo.
+                    </p>
+                    <p style="margin-bottom: 15px;">
+                        <strong>3. Requisitos:</strong>
+                        <ul style="margin-left: 30px; margin-top: 10px;">
+                            <li>Navegador compatible: Chrome, Edge o Brave</li>
+                            <li>Conexión HTTPS (requerido para Web Serial API)</li>
+                            <li>Drivers USB instalados para Arduino</li>
+                        </ul>
+                    </p>
+                    <p style="margin-bottom: 15px;">
+                        <strong>4. Solución de Problemas:</strong>
+                        <ul style="margin-left: 30px; margin-top: 10px;">
+                            <li>Si no aparece el puerto, verifica que el Arduino esté conectado</li>
+                            <li>Si hay error de conexión, cierra otros programas que usen el puerto serie (como Arduino IDE)</li>
+                            <li>Verifica que el baudrate coincida con tu código Arduino</li>
+                        </ul>
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Importación de todos los archivos JavaScript -->
+    <script src="js/global.js"></script> <!-- Variables globales y funciones de alerta -->
+    <script src="js/plants.js"></script> <!-- Base de datos de plantas y lógica de selección -->
+    <script src="js/monitoring.js"></script> <!-- Lógica principal (procesa datos, controla UI, bomba) -->
+    <script src="js/arduino.js"></script> <!-- Lógica de conexión Web Serial (conectar/desconectar) -->
+    <script src="js/charts.js"></script> <!-- Inicialización y actualización de gráficas (Chart.js) -->
+    <script src="js/navigation.js"></script> <!-- Lógica para cambiar entre páginas (SPA) -->
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>¡QR Generado!</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #f0fdf4; padding: 50px; }
+        .card { background: white; padding: 40px; border-radius: 25px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); display: inline-block; }
+        .qr-frame { background: #f9fafb; padding: 20px; border: 2px dashed #10b981; border-radius: 15px; margin: 20px 0; }
+        .btn { display: block; padding: 15px 25px; background: #111827; color: white; text-decoration: none; border-radius: 10px; font-weight: bold; margin-top: 10px; }
+        .print-btn { background: #10b981; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1 style="color: #064e3b;">¡Todo listo para <%= pet_name %>!</h1>
+        <p>Descarga o imprime este código QR y ponlo en su collar.</p>
+        <div class="qr-frame">
+            <img src="<%= qrImage %>" alt="QR Mascota" style="width: 250px;">
+        </div>
+        <a href="javascript:window.print()" class="btn print-btn">🖨️ Imprimir Placa</a>
+        <a href="<%= profileUrl %>" target="_blank" class="btn">👁️ Ver perfil público</a>
+        <a href="/" style="display:block; margin-top:15px; color:#666; font-size:14px;">Registrar otra mascota</a>
+    </div>
+</body>
+</html>

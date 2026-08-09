@@ -1,0 +1,62 @@
+{
+  "descripcion": "Datos de ejemplo para la base de datos EventPro (MongoDB). Contiene la coleccion users y la coleccion events. Puedes importarlos con MongoDB Compass o mongoimport. NOTA: las contrasenas mostradas aqui estan encriptadas con bcrypt; la contrasena original de ambos usuarios es '123456'.",
+  "users": [
+    {
+      "_id": { "$oid": "665f1a2b3c4d5e6f7a8b9c01" },
+      "name": "Marcos Arcos",
+      "email": "marcos@ejemplo.com",
+      "password": "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy",
+      "createdAt": { "$date": "2026-06-01T10:00:00.000Z" },
+      "updatedAt": { "$date": "2026-06-01T10:00:00.000Z" }
+    },
+    {
+      "_id": { "$oid": "665f1a2b3c4d5e6f7a8b9c02" },
+      "name": "Ruth Garcia",
+      "email": "ruth@ejemplo.com",
+      "password": "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy",
+      "createdAt": { "$date": "2026-06-01T10:05:00.000Z" },
+      "updatedAt": { "$date": "2026-06-01T10:05:00.000Z" }
+    }
+  ],
+  "events": [
+    {
+      "_id": { "$oid": "665f2b3c4d5e6f7a8b9c0d01" },
+      "title": "Congreso de Tecnologia 2026",
+      "description": "Un evento para desarrolladores y entusiastas de la tecnologia con charlas y talleres.",
+      "category": "Conferencia",
+      "location": "Auditorio Central, Milagro",
+      "date": { "$date": "2026-09-15T00:00:00.000Z" },
+      "capacity": 200,
+      "status": "Programado",
+      "owner": { "$oid": "665f1a2b3c4d5e6f7a8b9c01" },
+      "createdAt": { "$date": "2026-06-02T09:00:00.000Z" },
+      "updatedAt": { "$date": "2026-06-02T09:00:00.000Z" }
+    },
+    {
+      "_id": { "$oid": "665f2b3c4d5e6f7a8b9c0d02" },
+      "title": "Taller de Flutter desde cero",
+      "description": "Aprende a construir aplicaciones moviles con Flutter en una jornada practica.",
+      "category": "Taller",
+      "location": "Laboratorio 3, UNEMI",
+      "date": { "$date": "2026-07-20T00:00:00.000Z" },
+      "capacity": 40,
+      "status": "Programado",
+      "owner": { "$oid": "665f1a2b3c4d5e6f7a8b9c01" },
+      "createdAt": { "$date": "2026-06-02T09:10:00.000Z" },
+      "updatedAt": { "$date": "2026-06-02T09:10:00.000Z" }
+    },
+    {
+      "_id": { "$oid": "665f2b3c4d5e6f7a8b9c0d03" },
+      "title": "Concierto de fin de semestre",
+      "description": "Presentacion musical de estudiantes para cerrar el semestre.",
+      "category": "Concierto",
+      "location": "Plaza Civica, Milagro",
+      "date": { "$date": "2026-08-10T00:00:00.000Z" },
+      "capacity": 500,
+      "status": "Finalizado",
+      "owner": { "$oid": "665f1a2b3c4d5e6f7a8b9c01" },
+      "createdAt": { "$date": "2026-06-02T09:20:00.000Z" },
+      "updatedAt": { "$date": "2026-06-02T09:20:00.000Z" }
+    }
+  ]
+}

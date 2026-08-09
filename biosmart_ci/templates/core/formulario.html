@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ titulo }} - BioSmart Coach{% endblock %}
+
+{% block contenido %}
+<style>
+    .form-wrap { max-width: 640px; margin: 0 auto; }
+    .form-titulo { font-size: 1.8rem; font-weight: 800; margin-bottom: 6px; }
+    .form-sub { color: var(--texto-gris); margin-bottom: 30px; }
+    .form-card {
+        background: var(--gris); border: 1px solid var(--gris-claro);
+        border-radius: 20px; padding: 34px;
+    }
+    .grupo { margin-bottom: 22px; }
+    .grupo label {
+        display: block; margin-bottom: 8px; font-weight: 600;
+        font-size: 0.92rem; color: var(--texto);
+    }
+    .campo {
+        width: 100%; background: var(--negro); border: 1px solid var(--gris-claro);
+        border-radius: 12px; padding: 13px 16px; color: var(--texto);
+        font-size: 0.95rem; font-family: inherit; transition: border-color 0.2s;
+    }
+    .campo:focus { outline: none; border-color: var(--amarillo); }
+    select.campo { cursor: pointer; }
+    .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .error { color: var(--rojo); font-size: 0.82rem; margin-top: 6px; }
+    .acciones { display: flex; gap: 12px; margin-top: 30px; }
+    .acciones .btn { flex: 1; justify-content: center; padding: 14px; }
+    @media (max-width: 600px) { .fila { grid-template-columns: 1fr; } }
+</style>
+
+<div class="form-wrap">
+    <h1 class="form-titulo">{{ titulo }}</h1>
+    <p class="form-sub">Los datos se guardan directamente en la tabla <code>core_ejercicio</code> de PostgreSQL.</p>
+
+    <div class="form-card">
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="grupo">
+                <label for="{{ form.nombre.id_for_label }}">Nombre del ejercicio</label>
+                {{ form.nombre }}
+                {% for error in form.nombre.errors %}<div class="error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="grupo">
+                <label for="{{ form.descripcion.id_for_label }}">Descripción</label>
+                {{ form.descripcion }}
+                {% for error in form.descripcion.errors %}<div class="error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="fila">
+                <div class="grupo">
+                    <label for="{{ form.grupo_muscular.id_for_label }}">Grupo muscular</label>
+                    {{ form.grupo_muscular }}
+                </div>
+                <div class="grupo">
+                    <label for="{{ form.dificultad.id_for_label }}">Dificultad</label>
+                    {{ form.dificultad }}
+                </div>
+            </div>
+
+            <div class="fila">
+                <div class="grupo">
+                    <label for="{{ form.repeticiones_objetivo.id_for_label }}">Repeticiones</label>
+                    {{ form.repeticiones_objetivo }}
+                    {% for error in form.repeticiones_objetivo.errors %}<div class="error">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="grupo">
+                    <label for="{{ form.series.id_for_label }}">Series</label>
+                    {{ form.series }}
+                </div>
+            </div>
+
+            <div class="acciones">
+                <a href="{% url 'core:home' %}" class="btn btn-sec">Cancelar</a>
+                <button type="submit" class="btn">💾 Guardar en PostgreSQL</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

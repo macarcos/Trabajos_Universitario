@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro PetSafe</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #10b981; --primary-dark: #059669; --text-main: #1f2937; --bg-gradient: linear-gradient(135deg, #f0fdf4 0%, #ecfeff 100%); }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-gradient); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        .card { background: white; padding: 40px; border-radius: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.08); max-width: 480px; width: 100%; }
+        .section-label { font-size: 13px; font-weight: 700; color: var(--primary-dark); margin: 25px 0 15px 0; text-transform: uppercase; }
+        input, select { width: 100%; padding: 14px; border: 2px solid #f3f4f6; border-radius: 12px; margin-bottom: 10px; box-sizing: border-box; }
+        .phone-input-container { display: flex; gap: 10px; align-items: center; }
+        .prefix-box { background: #eee; padding: 14px; border-radius: 12px; font-weight: 800; border: 2px solid #f3f4f6; }
+        button { width: 100%; padding: 16px; background: var(--primary); color: white; border: none; border-radius: 14px; font-weight: 700; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🐾 PetSafe</h1>
+        <form action="/register" method="POST" enctype="multipart/form-data">
+            <div class="section-label">👤 Información del Dueño</div>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" name="owner_name" placeholder="Nombre" required>
+                <input type="text" name="owner_surname" placeholder="Apellido" required>
+            </div>
+            <div class="phone-input-container">
+                <span class="prefix-box">+593</span>
+                <input type="tel" name="phone" placeholder="9XXXXXXXX" pattern="9[0-9]{8}" maxlength="9" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
+            </div>
+            <input type="email" name="email" placeholder="Correo electrónico" required>
+            <input type="text" name="address" placeholder="Dirección" required>
+
+            <div class="section-label">🐶 Datos de la Mascota</div>
+            <input type="text" name="pet_name" placeholder="Nombre de la mascota" required>
+            <select name="pet_type"><option value="Perro">Perro</option><option value="Gato">Gato</option></select>
+            <input type="text" name="pet_breed" placeholder="Raza">
+            <input type="file" name="photo" accept="image/*" required>
+            <button type="submit">Generar Placa Inteligente</button>
+        </form>
+    </div>
+</body>
+</html>
